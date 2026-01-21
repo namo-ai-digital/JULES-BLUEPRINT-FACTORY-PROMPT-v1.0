@@ -1,0 +1,10 @@
+{
+  "name": "infinite-evolution-framework-ui",
+  "version": "0.1.0",
+  "description": "Frontend for Infinite Evolution AI Framework",
+  "private": true,
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
