@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "namo-system"
+version = "0.1.0"
+description = "NaMo Main Core System - Infinite Evolution AI Framework"
+authors = [
+    { name = "Jules", email = "jules@example.com" }
+]
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "firebase-admin>=6.0.0",
+    "numpy>=1.21.0",
+    "pydantic>=2.0.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "mypy>=1.0.0"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/namo_core", "src/infinity_evolution", "src/aetheros_nexus", "src/evolutionary_framework"]
+
+[tool.pytest.ini_options]
+pythonpath = "src"
+testpaths = ["tests"]
