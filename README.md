@@ -1,74 +1,54 @@
-# Adaptive Cognitive System (ACS)
+# Adaptive Resonance Controller (ARC)
 
-## Overview
+## Problem Solved
 
-The **Adaptive Cognitive System (ACS)** is a production-grade, 8-layer cognitive architecture designed to build autonomous systems capable of self-improvement, dynamic adaptation, and complex problem solving.
+In dynamic environments (e.g., cloud auto-scaling, sensor networks, or algorithmic trading), static configuration parameters often lead to inefficiency or instability. Systems need to "tune" themselves in real-time.
 
-Unlike static algorithmic pipelines, ACS implements a feedback-driven loop where the system monitors its own state, analyzes problem complexity, selects strategies dynamically, and evolves its internal parameters based on experience.
+The **Adaptive Resonance Controller (ARC)** provides a feedback-loop mechanism that detects the "dissonance" (error/deviation) between the system's current state and the incoming environmental signal. It then calculates the optimal adjustment vector to re-align the system, ensuring continuous stability and adaptability.
 
-This module is designed to be the "brain" of high-level agents, automation bots, or decision support systems.
+## Conceptual Overview
 
-## Core Architecture
-
-The system is composed of 8 distinct interacting layers:
-
-1.  **Knowledge Core**: Centralized repository for persistent data and conceptual graphs.
-2.  **State Monitor**: Real-time telemetry and health checking of the cognitive process.
-3.  **Adaptive Controller**: PID-like mechanism that adjusts processing parameters (speed vs. accuracy) based on load.
-4.  **Problem Analyzer**: Classifies inputs into problem domains (e.g., Resource Constraint, Information Gap) to guide strategy.
-5.  **Strategy Engine**: Selects and sequences algorithms based on the problem profile.
-6.  **Learning Module**: Records execution contexts and results to generate reusable insights.
-7.  **Optimization Engine**: "Meta-learning" layer that simulates system evolution and versioning based on cumulative insights.
-8.  **Extension Manager**: Plugin system for adding domain-specific capabilities (tools/skills) at runtime.
+The module operates on a "Resonance" principle:
+1.  **Input**: Receives a multi-dimensional signal vector (the environment).
+2.  **Resonance Check**: Measures the distance between the signal and the internal model.
+3.  **Adaptation**: If the distance is large (high dissonance), the system adapts aggressively. If small, it makes micro-adjustments.
+4.  **Frequency Tuning**: The controller automatically throttles its update frequency—slowing down during turbulence to prevent oscillation, and speeding up during calm periods for efficiency.
 
 ## Input / Output Specification
 
 ### Input
-The `process` method accepts a dictionary `input_data` with flexible structure.
-Recommended keys:
-*   `data_id` (str): Unique identifier for the task.
-*   `content` (any): The payload to process.
-*   `constraints` (dict): Optional limits (e.g., timeout, max_cost).
+*   **`input_vector`** (`List[float]`): A normalized list of floats (0.0 to 1.0) representing the current environmental readings. The length must match the initialized `dimension`.
 
 ### Output
-Returns a dictionary containing:
-*   `result`: The direct output of the execution (simulated or real).
-*   `meta`: Telemetry data including:
-    *   `strategy_used`: The steps chosen to solve the problem.
-    *   `adaptation`: How the system parameters changed during execution.
-    *   `system_version`: The current evolutionary state of the engine.
+*   **`adjustment_vector`** (`List[float]`): The calculated delta values that should be applied to your target system's parameters.
+*   **`resonance_score`** (`float`): A metric (0.0 - 1.0) indicating how "surprised" the system was by the input.
+*   **`system_state`** (`Object`): Telemetry data including current operating frequency and stability score.
 
 ## Example Usage
 
 ```python
-from src.adaptive_cognitive_system import AdaptiveCognitiveEngine
+from src.adaptive_resonance import AdaptiveResonanceController
 
-# 1. Initialize the engine
-engine = AdaptiveCognitiveEngine()
+# 1. Initialize for a system with 4 control parameters
+#    (e.g., CPU Limit, RAM Limit, Thread Count, Cache TTL)
+controller = AdaptiveResonanceController(dimension=4)
 
-# 2. Register a custom tool/capability (optional)
-def my_custom_tool(data):
-    return f"Processed: {data}"
+# 2. Receive telemetry from your system (normalized)
+current_load_metrics = [0.8, 0.6, 0.9, 0.2]
 
-engine.register_extension("custom_tool", my_custom_tool)
+# 3. Process the signal
+result = controller.process_signal(current_load_metrics)
 
-# 3. Define a task
-task = {
-    "data_id": "task-001",
-    "content": "Optimize server fleet allocation",
-    "constraints": {"max_cost": 500}
-}
+# 4. Apply the calculated adjustments to your configuration
+adjustments = result['adjustment_vector']
+print(f"Recommended adjustments: {adjustments}")
+# > Recommended adjustments: [0.08, 0.06, 0.09, 0.02] ...
 
-# 4. Process the task
-response = engine.process(task)
-
-# 5. Inspect results
-print(f"Status: {response['result']['status']}")
-print(f"Strategy: {response['meta']['strategy_used']['steps']}")
+# 5. Monitor stability
+print(f"System Stability: {result['system_state'].stability_score}")
 ```
 
 ## Integration Notes
 
-*   **Persistence**: The `KnowledgeCore` and `LearningModule` currently use in-memory storage. For production use, subclass these to implement database persistence (SQL/NoSQL).
-*   **Execution**: The `StrategyEngine` in this blueprint generates a *plan*. You should map the plan steps (e.g., "external_search") to actual function calls in your application logic.
-*   **Concurrency**: The system is thread-safe for read operations, but state updates (Learning/Evolution) should be synchronized if used in a multi-threaded environment.
+*   **Normalization**: For best results, normalize all your input data to a 0.0 - 1.0 range before passing it to the controller.
+*   **State Persistence**: The internal model is in-memory. To persist state across restarts, save the `_internal_model` list to a database/file and reload it upon initialization.
